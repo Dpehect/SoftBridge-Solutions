@@ -2,14 +2,15 @@
 (()=>{
   if(!window.gsap||!window.ScrollTrigger)return;
   gsap.registerPlugin(ScrollTrigger);ScrollTrigger.config({ignoreMobileResize:true});
-  if(window.Lenis&&!calm){const l=window.lenis=new Lenis({lerp:.12,anchors:true,prevent:n=>!!n.closest('dialog')});
+  if(window.Lenis&&!calm){const l=window.lenis=new Lenis({lerp:.12,prevent:n=>!!n.closest('dialog')});
     l.on('scroll',ScrollTrigger.update);gsap.ticker.add(t=>l.raf(t*1000));gsap.ticker.lagSmoothing(0);
-    document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();l.scrollTo(a.getAttribute('href'))}));
     document.querySelectorAll('dialog').forEach(d=>new MutationObserver(()=>d.open?l.stop():l.start()).observe(d,{attributes:true,attributeFilter:['open']}));
   }
   const head=$('top');
-  document.querySelectorAll('[data-ink]').forEach(s=>ScrollTrigger.create({trigger:s,start:'top 36px',end:'bottom 36px',onToggle:t=>{
-    if(!t.isActive)return;head.classList.toggle('on-dark',s.dataset.ink==='light');head.classList.toggle('on-yellow',s.id==='uzunluk');head.classList.toggle('shop',s.id==='urunler'||s.id==='sorular')}}));
+  /* üst bar rengi: o an barın altında kalan bölüme göre */
+  const headSync=window.headSync=()=>{const s=[...document.querySelectorAll('[data-ink]')].find(s=>{if(s.closest('[hidden]'))return false;const r=s.getBoundingClientRect();return r.top<=36&&r.bottom>36});if(!s)return;
+    head.classList.toggle('on-dark',s.dataset.ink==='light');head.classList.toggle('on-yellow',s.id==='uzunluk');head.classList.toggle('shop',['urunler','sorular','store'].includes(s.id))};
+  addEventListener('scroll',headSync,{passive:true});headSync();
 
   /* kablo odayı dolaşıyor */
   const d='M186 548 C186 700 200 800 310 800 L610 800 C690 800 680 474 770 474 L900 474 L1200 474 C1290 474 1240 800 1340 800 L1470 800 C1540 800 1530 606 1600 606 L1770 606 L1985 606 C2030 606 2010 556 2060 556 L2180 556 C2250 440 2270 470 2270 540 L2270 740 C2270 800 2290 800 2330 800 L2400 800 C2500 800 2440 554 2540 554 L2600 554';
@@ -32,3 +33,5 @@
 
   gsap.fromTo('#bigword',{fontStretch:'50%'},{fontStretch:'150%',ease:'none',scrollTrigger:{trigger:'footer',start:'top 80%',end:'bottom bottom',scrub:true}});
 })();
+
+if(location.hash==='#magaza')show('store'); // doğrudan ürünler sayfasına gelen bağlantı

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SoftBridge Solutions</title>
-<meta name="claude:search" content="SoftBridge Solutions, şarj kablosu ve telefon aksesuarı satan Türkçe bir e-ticaret sitesi. Ziyaretçi 3D kabloyu tutup telefona takar, kablonun katmanlarının soyulmasını izler, ürünleri filtreleyip döndürür ve sepete ekler. Mavi, sarı-yeşil ve kahverengi elektrik kablosu renkleri; three.js, GSAP ve Motion animasyonları. Charging cable store, landing page, online shop.">
+<meta name="claude:search" content="SoftBridge Solutions, şarj kablosu ve telefon aksesuarı satan Türkçe bir e-ticaret sitesi. Ziyaretçi 3D kabloyu tutup telefona takar, kablonun katmanlarının soyulmasını izler, ürünler sayfasında arar, filtreler, ürünleri döndürür ve sepete ekler. Mavi, sarı-yeşil ve kahverengi elektrik kablosu renkleri; three.js, GSAP ve Motion animasyonları. Charging cable store, landing page, online shop.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/anybody@5.3.1/wdth.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/hanken-grotesk@5.3.1/index.css">
 <link rel="stylesheet" href="css/style.css">
@@ -35,20 +35,20 @@
 <header id="top">
   <a class="logo" href="#hero"><span>SoftBridge</span> <span>Solutions</span></a>
   <nav aria-label="Bölümler">
-    <a href="#urunler">Ürünler</a><a href="#uzunluk">Uzunluk</a><a href="#watt">Kaç watt?</a><a href="#sorular">Sorular</a>
+    <a href="#magaza">Ürünler</a><a href="#uzunluk">Uzunluk</a><a href="#watt">Kaç watt?</a><a href="#sorular">Sorular</a>
   </nav>
   <button id="cartBtn" aria-haspopup="dialog"><span id="cartTxt">Sepet boş</span><span class="batt" aria-hidden="true"><i id="cartFill"></i><b id="cartN">0</b></span></button>
 </header>
 
 <canvas id="stage" aria-hidden="true"></canvas>
 
-<main>
+<div id="home"><main>
 <section id="hero" data-ink="dark">
   <div id="wipe"></div>
   <h1><span>Tak,</span><span id="grow">dolsun.</span></h1>
   <div class="hero-foot">
     <p>Telefon, tablet ve bilgisayar için şarj kabloları, adaptörler ve onları düzenli tutan her şey.</p>
-    <div class="row"><a class="btn" href="#urunler">Ürünlere bak</a><button class="btn line" id="plugBtn">Fişi tak</button></div>
+    <div class="row"><a class="btn" href="#magaza">Ürünlere bak</a><button class="btn line" id="plugBtn">Fişi tak</button></div>
   </div>
   <button id="grab" aria-label="Kabloyu tut ve telefona tak"><span>Tut ve telefona tak</span></button>
 </section>
@@ -68,10 +68,11 @@
 <section id="urunler" data-ink="dark">
   <div class="shop-head">
     <h2>Rafta ne var?</h2>
-    <div id="filters" role="group" aria-label="Ürünleri filtrele"></div>
+    <div id="filters"><a href="#magaza" data-cat="Apple">Apple için</a><a href="#magaza" data-cat="Android">Android için</a><a href="#magaza" data-cat="Hepsi">Bütün ürünler</a></div>
   </div>
-  <div id="grid" aria-live="polite"></div>
-  <p class="note">Ürünler ve fiyatlar örnektir.</p>
+  <div id="grid"></div>
+  <a id="allBtn" href="#magaza" data-cat="Hepsi"><span id="allTxt">Bütün ürünleri gör</span></a>
+  <p class="note">Ürünler ve fiyatlar örnektir. Apple, iPhone, iPad, Mac, Samsung Galaxy ve Xiaomi adları sahiplerinin markasıdır, uyumluluğu belirtmek için geçer.</p>
 </section>
 
 <section id="uzunluk" data-ink="dark">
@@ -125,13 +126,34 @@
     <details><summary>Vazgeçersem iade edebilir miyim?</summary><p>Evet. Teslim aldığın günden itibaren 14 gün içinde cayma hakkını kullanabilirsin. 750 TL ve üzeri siparişlerde kargo ücretsizdir.</p></details>
   </div>
 </section>
+</main></div>
+
+<main id="store" data-ink="dark" hidden>
+  <div class="st-stage">
+    <div id="stA"></div><div id="stB"></div>
+    <canvas id="stCanvas" width="900" height="900" aria-hidden="true"></canvas>
+    <div class="st-cap"><div id="stSw" class="sw" role="group" aria-label="Renk"></div><button class="btn" id="stOpen">Ayrıntılar</button></div>
+  </div>
+  <div class="st-list">
+    <h1 id="stTitle" tabindex="-1">Bütün raf</h1>
+    <div class="st-tools">
+      <label for="stQ">Ara</label><input id="stQ" type="search" autocomplete="off" placeholder="iPhone, 65 W, powerbank">
+      <label for="stSort">Sırala</label><select id="stSort"><option value="raf">Raf sırası</option><option value="ucuz">Fiyat, artan</option><option value="pahali">Fiyat, azalan</option><option value="ad">İsim, A’dan Z’ye</option></select>
+    </div>
+    <div id="stFilters" role="group" aria-label="Ürünleri filtrele"></div>
+    <p id="stCount" role="status"></p>
+    <ul id="rows"></ul>
+    <p class="note">Ürünler ve fiyatlar örnektir. Apple, iPhone, iPad, Mac, Samsung Galaxy ve Xiaomi adları sahiplerinin markasıdır, uyumluluğu belirtmek için geçer.</p>
+  </div>
 </main>
+<canvas id="sweep" aria-hidden="true"></canvas>
+
 
 <footer data-ink="light">
   <div class="earth" aria-hidden="true"></div>
   <div class="foot-grid">
     <p class="foot-lead">Telefonun yüzde birdeyken okuyorsan acele et.</p>
-    <nav aria-label="Alt menü"><a href="#urunler">Ürünler</a><a href="#uzunluk">Kablo uzunluğu</a><a href="#watt">Kaç watt lazım?</a><a href="#sorular">İade ve sorular</a></nav>
+    <nav aria-label="Alt menü"><a href="#magaza">Bütün ürünler</a><a href="#uzunluk">Kablo uzunluğu</a><a href="#watt">Kaç watt lazım?</a><a href="#sorular">İade ve sorular</a></nav>
     <p class="small">merhaba@softbridge.example<br>İletişim bilgisi örnektir.</p>
   </div>
   <div id="bigword" aria-hidden="true">SoftBridge<br>Solutions</div>
@@ -162,6 +184,7 @@
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js" onload="Load.step(5)"></script>
 <script src="js/products.js"></script>
 <script src="js/shop.js"></script>
+<script src="js/store.js"></script>
 <script src="js/scroll.js"></script>
 <script src="js/models.js"></script>
 <script src="js/scene.js"></script>

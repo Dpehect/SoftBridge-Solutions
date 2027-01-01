@@ -8,7 +8,7 @@ const chosen=Object.fromEntries(PRODUCTS.map(p=>[p.id,p.colors[0]]));
 const paint=(id,cv,ry,o={})=>window.Shop3D&&Shop3D.render(id,o.color||chosen[id],cv,ry,o.rx);
 
 /* ---- ızgara ---- */
-$('grid').innerHTML=PRODUCTS.map(p=>`<article class="card${p.big?' big':''}" data-id="${p.id}" style="--f:${F[p.field][0]};--t:${F[p.field][1]}">
+$('grid').innerHTML=HOME.map(p=>`<article class="card${p.big?' big':''}" data-id="${p.id}" style="--f:${F[p.field][0]};--t:${F[p.field][1]}">
  <canvas width="${p.big?900:560}" height="${p.big?900:560}" aria-hidden="true"></canvas>
  <button class="open" aria-label="${p.name}, ayrıntıları aç"></button>
  ${p.colors.length>1?`<div class="sw">${p.colors.map((c,i)=>`<button data-c="${c}" style="--c:${c==='toprak'?'linear-gradient(120deg,#ffe01b 50%,#0b8a3e 50%)':C[c][1]}" aria-label="${C[c][0]}" aria-pressed="${!i}"></button>`).join('')}</div>`:''}
@@ -24,38 +24,29 @@ cards.forEach(c=>{
     if(e.target.closest('.open'))openProduct(c.id);
   });
 });
-const cats=['Hepsi',...new Set(PRODUCTS.map(p=>p.cat))];
-$('filters').innerHTML=cats.map((c,i)=>`<button aria-pressed="${!i}">${c==='Kablosuz'?'Kablosuz ve powerbank':c}</button>`).join('');
-[...$('filters').children].forEach((b,i)=>b.onclick=()=>{
-  const from=new Map(cards.map(c=>[c,c.el.hidden?null:c.el.getBoundingClientRect()]));
-  [...$('filters').children].forEach(x=>x.setAttribute('aria-pressed',x===b));
-  cards.forEach(c=>{c.el.hidden=i>0&&by(c.id).cat!==cats[i];c.el.style.display=c.el.hidden?'none':'';c.dirty=true});
-  $('grid').classList.toggle('few',i>0);
-  cards.forEach(c=>{if(c.el.hidden)return;const a=from.get(c),z=c.el.getBoundingClientRect();
-    a?spring(c.el,{x:[a.left-z.left,0],y:[a.top-z.top,0]},{stiffness:200,damping:27}):spring(c.el,{scale:[.8,1]},{stiffness:240,damping:20})});
-  window.ScrollTrigger&&ScrollTrigger.refresh();
-});
+const inCat=(p,c)=>c==='Hepsi'||p.cat===c||!!p.os?.includes(c);
 
 /* ---- ürün penceresi ---- */
 let pd=null;
 const priceOf=(id,l)=>by(id).price+(l?LEN[l]:0);
 function openProduct(id){
-  const p=by(id);pd={id,len:p.len?2:0,ry:-.5,rx:.25,v:.012};
+  const p=by(id);pd={id,len:p.len?2:0,m:p.models?.[0]||'',ry:-.5,rx:.25,v:.012};
   $('pd').style.setProperty('--f',F[p.field][0]);$('pd').style.setProperty('--t',F[p.field][1]);
   $('pdName').textContent=p.name;$('pdDesc').textContent=p.desc;
   $('pdSpec').innerHTML=Object.entries(p.spec).map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('');
   $('pdOpts').innerHTML=(p.colors.length>1?`<fieldset><legend>Renk</legend><div class="opt">${p.colors.map(c=>`<button data-c="${c}"><i style="--c:${c==='toprak'?'linear-gradient(120deg,#ffe01b 50%,#0b8a3e 50%)':C[c][1]}"></i>${C[c][0]}</button>`).join('')}</div></fieldset>`:'')
+   +(p.models?`<fieldset><legend>Telefon</legend><div class="opt">${p.models.map(m=>`<button data-m="${m}">${m}</button>`).join('')}</div></fieldset>`:'')
    +(p.len?`<fieldset><legend>Uzunluk</legend><div class="opt">${Object.keys(LEN).map(l=>`<button data-l="${l}">${l} m</button>`).join('')}</div></fieldset>`:'');
   syncPd();$('pd').showModal();spring($('pd'),{y:[60,0],opacity:[0,1]});
 }
 function syncPd(){
   $('pdPrice').textContent=tl(priceOf(pd.id,pd.len));
-  $('pdOpts').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c?b.dataset.c===chosen[pd.id]:+b.dataset.l===pd.len));
+  $('pdOpts').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c?b.dataset.c===chosen[pd.id]:b.dataset.m?b.dataset.m===pd.m:+b.dataset.l===pd.len));
 }
 $('pdOpts').onclick=e=>{const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.c){chosen[pd.id]=b.dataset.c;const c=cards.find(c=>c.id===pd.id);c.dirty=true;c.el.querySelectorAll('[data-c]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.c===b.dataset.c));spring($('pdCanvas'),{scale:[.86,1]},{stiffness:420,damping:13})}
-  else pd.len=+b.dataset.l;syncPd()};
-$('pdAdd').onclick=()=>{add(pd.id,pd.len);close($('pd'))};
+  if(b.dataset.c){chosen[pd.id]=b.dataset.c;const c=cards.find(c=>c.id===pd.id);if(c){c.dirty=true;c.el.querySelectorAll('[data-c]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.c===b.dataset.c))}spring($('pdCanvas'),{scale:[.86,1]},{stiffness:420,damping:13})}
+  else if(b.dataset.m)pd.m=b.dataset.m;else pd.len=+b.dataset.l;syncPd()};
+$('pdAdd').onclick=()=>{add(pd.id,pd.len,0,pd.m);close($('pd'))};
 {const v=document.querySelector('.pd-view');let on=0,x,y;
  v.onpointerdown=e=>{on=1;x=e.clientX;y=e.clientY;v.setPointerCapture(e.pointerId)};
  v.onpointermove=e=>{if(!on||!pd)return;pd.v=(e.clientX-x)*.01;pd.ry+=pd.v;pd.rx=Math.max(-.9,Math.min(1.1,pd.rx+(e.clientY-y)*.008));x=e.clientX;y=e.clientY};
@@ -68,9 +59,10 @@ $('pd').addEventListener('close',()=>pd=null);
 /* ---- sepet ---- */
 let cart=[];try{cart=JSON.parse(localStorage.getItem('dolu-cart')||'[]').filter(l=>by(l.id)&&C[l.c]&&l.q>0).map(l=>by(l.id).len&&!(l.len in LEN)?{...l,len:2}:l)}catch{}
 const sum=()=>cart.reduce((s,l)=>s+priceOf(l.id,l.len)*l.q,0);
-function add(id,len,quiet){
-  const p=by(id);len=p.len?(len||2):0;const c=chosen[id],hit=cart.find(l=>l.id===id&&l.c===c&&l.len===len);
-  hit?hit.q++:cart.push({id,c,len,q:1});save();if(!quiet)toast(`${p.name}${len?`, ${len} m`:''} sepete eklendi`);
+function add(id,len,quiet,m=''){
+  const p=by(id);if(p.models&&!m)return openProduct(id); // telefon modeli seçilmeden sepete girmez
+  len=p.len?(len||2):0;const c=chosen[id],hit=cart.find(l=>l.id===id&&l.c===c&&l.len===len&&(l.m||'')===m);
+  hit?hit.q++:cart.push({id,c,len,m,q:1});save();if(!quiet)toast(`${p.name}${len?`, ${len} m`:''} sepete eklendi`);
   spring(document.querySelector('.batt'),{scale:[1.35,1],rotate:[-8,0]},{stiffness:500,damping:11});
 }
 function save(){try{localStorage.setItem('dolu-cart',JSON.stringify(cart))}catch{}drawCart()}
@@ -81,7 +73,7 @@ function drawCart(){
   spring($('cartFill'),{width:`calc(${k*100}% - ${k*4}px)`});spring($('shipFill'),{width:k*100+'%'},{stiffness:120,damping:14});
   $('shipTxt').textContent=!n?'Pil dolunca kargo bizden: 750 TL.':t>=FREE?'Pil doldu, kargo bizden.':`${tl(FREE-t)} daha ekle, kargo bizden olsun.`;
   $('total').textContent=tl(t);$('pay').disabled=!n;$('pay').style.opacity=n?1:.45;if(!n)$('payMsg').hidden=true;
-  $('lines').innerHTML=n?cart.map((l,i)=>`<li><canvas width="168" height="168" style="--f:${F[by(l.id).field][0]}"></canvas><div><h3>${by(l.id).name}</h3><small>${[by(l.id).colors.length>1&&C[l.c][0],l.len&&l.len+' m'].filter(Boolean).join(', ')}</small>${tl(priceOf(l.id,l.len)*l.q)}</div><div class="qty"><button data-i="${i}" data-d="-1" aria-label="Azalt">−</button><b>${l.q}</b><button data-i="${i}" data-d="1" aria-label="Artır">+</button></div></li>`).join(''):'<li class="empty">Sepetin boş. Raftan bir kabloyla başla.</li>';
+  $('lines').innerHTML=n?cart.map((l,i)=>`<li><canvas width="168" height="168" style="--f:${F[by(l.id).field][0]}"></canvas><div><h3>${by(l.id).name}</h3><small>${[by(l.id).colors.length>1&&C[l.c][0],l.m,l.len&&l.len+' m'].filter(Boolean).join(', ')}</small>${tl(priceOf(l.id,l.len)*l.q)}</div><div class="qty"><button data-i="${i}" data-d="-1" aria-label="Azalt">−</button><b>${l.q}</b><button data-i="${i}" data-d="1" aria-label="Artır">+</button></div></li>`).join(''):'<li class="empty">Sepetin boş. Raftan bir kabloyla başla.</li>';
   thumbs();
 }
 function thumbs(){$('lines').querySelectorAll('canvas').forEach((cv,i)=>paint(cart[i].id,cv,-.5,{color:cart[i].c}))}

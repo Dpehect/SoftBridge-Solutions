@@ -16,7 +16,7 @@ function start(){
   /* ===== ürün çizimleri: tek WebGL, sonuç kartların 2D canvas'ına kopyalanır ===== */
   const pr=renderer(),ps=new THREE.Scene(),pc=new THREE.PerspectiveCamera(30,1,.1,50);pc.position.z=9.4;ps.environment=env(pr);ps.environmentIntensity=.75;lights(ps);
   const cache={};let size=0;
-  const Shop3D=window.Shop3D={render(id,color,cv,ry,rx=.18){
+  const Shop3D=window.Shop3D={warm(id){const k=id+chosen[id];cache[k]||(cache[k]=K.make[id](chosen[id]))},render(id,color,cv,ry,rx=.18){
     const key=id+color,m=cache[key]||(cache[key]=K.make[id](color));
     if(size!==cv.width){size=cv.width;pr.setPixelRatio(1);pr.setSize(size,size,false)}
     m.rotation.set(rx,ry,0);ps.add(m);pr.render(ps,pc);ps.remove(m);
@@ -162,7 +162,7 @@ function start(){
   let last=performance.now(),turn=0;const mx={x:0,y:0};addEventListener('pointermove',e=>{mx.x=e.clientX/W-.5;mx.y=e.clientY/H-.5},{passive:true});
   function frame(now){
     requestAnimationFrame(frame);const dt=Math.min(.033,(now-last)/1000)||.016;last=now;const time=now/1000,y=scrollY;
-    const inHero=y<H*1.05,r=$('soyma').getBoundingClientRect(),inStrip=r.top<H&&r.bottom>0;
+    const home=View.now==='home',inHero=home&&y<H*1.05,r=$('soyma').getBoundingClientRect(),inStrip=r.top<H&&r.bottom>0;
     hero.visible=inHero;strip.visible=inStrip;
     if(inHero){
       hero.position.y=y*wpp;const f=y/H;
@@ -176,6 +176,7 @@ function start(){
     if(inHero||inStrip)R.render(scene,cam);
     /* kartlar: kaydırdıkça ve üstüne gelince döner; kare başına en çok iki çizim */
     if(pd){if(!pdHeld()){pd.ry+=pd.v;pd.v+=((calm?0:.006)-pd.v)*.03}Shop3D.render(pd.id,chosen[pd.id],$('pdCanvas'),pd.ry,pd.rx)}
+    else if(!home)Store.tick(dt);
     else{let b=2;for(let i=0;i<cards.length&&b;i++){const c=cards[(turn+i)%cards.length];if(c.el.hidden)continue;const q=c.el.getBoundingClientRect();if(q.bottom<-50||q.top>H+50)continue;
       const base=-.62+(calm?.3:(1-(q.top+q.height/2)/H)*1.15),want=c.hover&&!calm?c.ry+.05:base;
       if(!c.dirty&&Math.abs(want-c.ry)<.004)continue;c.ry=c.hover?want:c.ry+(((want-c.ry+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI)*(c.dirty?1:.18);c.dirty=false;
@@ -183,7 +184,7 @@ function start(){
   }
   Load.step(8);
   /* ilk ürün çizimlerini yükleme ekranı sürerken tamamla */
-  (async()=>{for(const c of cards){Shop3D.render(c.id,chosen[c.id],c.cv,c.ry=-.4);Load.step(1.8);await new Promise(r=>setTimeout(r))}
+  (async()=>{for(const c of cards){Shop3D.render(c.id,chosen[c.id],c.cv,c.ry=-.4);Load.step(18/cards.length);await new Promise(r=>setTimeout(r))}
     thumbs();R.render(scene,cam);Load.full();requestAnimationFrame(frame)})();
   Load.then(()=>{Load.open=true;ScrollTrigger.refresh()});
 }
