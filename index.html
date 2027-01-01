@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SoftBridge Solutions</title>
+<meta name="claude:search" content="SoftBridge Solutions, şarj kablosu ve telefon aksesuarı satan Türkçe bir e-ticaret sitesi. Ziyaretçi 3D kabloyu tutup telefona takar, kablonun katmanlarının soyulmasını izler, ürünleri filtreleyip döndürür ve sepete ekler. Mavi, sarı-yeşil ve kahverengi elektrik kablosu renkleri; three.js, GSAP ve Motion animasyonları. Charging cable store, landing page, online shop.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/anybody@5.3.1/wdth.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/hanken-grotesk@5.3.1/index.css">
+<link rel="stylesheet" href="css/style.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head>
+<body>
+
+<!-- Açılış: kablo ekranı dolaşır, %100'de yuvasına oturur, sayfa yuvanın içinden açılır -->
+<div id="loader" role="progressbar" aria-label="Sayfa yükleniyor" aria-valuemin="0" aria-valuemax="100">
+  <output id="lnum">1</output>
+  <svg id="lsvg" aria-hidden="true">
+    <defs><mask id="lmask" maskUnits="userSpaceOnUse"><path id="lreveal" fill="none" stroke="#fff" stroke-width="37"/></mask></defs>
+    <g mask="url(#lmask)">
+      <path class="lp" fill="none" stroke="#35170a" stroke-width="34"/>
+      <path class="lp" fill="none" stroke="#0b8a3e" stroke-width="26"/>
+      <path class="lp" fill="none" stroke="#fff" stroke-width="26" stroke-dasharray="16 22"/>
+    </g>
+    <g id="lwall"><path d="M0-130H400V130H0Z" fill="#35170a"/><rect x="-1" y="-17" width="62" height="34" rx="4" fill="#ffe01b"/></g>
+    <g id="lplug">
+      <rect x="-6" y="-11" width="26" height="22" rx="4" fill="#35170a"/>
+      <rect x="14" y="-25" width="74" height="50" rx="12" fill="#35170a"/>
+      <rect x="88" y="-13" width="44" height="26" rx="8" fill="#fff" stroke="#35170a" stroke-width="5"/>
+    </g>
+  </svg>
+</div>
+<script src="js/loader.js"></script>
+
+<header id="top">
+  <a class="logo" href="#hero"><span>SoftBridge</span> <span>Solutions</span></a>
+  <nav aria-label="Bölümler">
+    <a href="#urunler">Ürünler</a><a href="#uzunluk">Uzunluk</a><a href="#watt">Kaç watt?</a><a href="#sorular">Sorular</a>
+  </nav>
+  <button id="cartBtn" aria-haspopup="dialog"><span id="cartTxt">Sepet boş</span><span class="batt" aria-hidden="true"><i id="cartFill"></i><b id="cartN">0</b></span></button>
+</header>
+
+<canvas id="stage" aria-hidden="true"></canvas>
+
+<main>
+<section id="hero" data-ink="dark">
+  <div id="wipe"></div>
+  <h1><span>Tak,</span><span id="grow">dolsun.</span></h1>
+  <div class="hero-foot">
+    <p>Telefon, tablet ve bilgisayar için şarj kabloları, adaptörler ve onları düzenli tutan her şey.</p>
+    <div class="row"><a class="btn" href="#urunler">Ürünlere bak</a><button class="btn line" id="plugBtn">Fişi tak</button></div>
+  </div>
+  <button id="grab" aria-label="Kabloyu tut ve telefona tak"><span>Tut ve telefona tak</span></button>
+</section>
+
+<section id="soyma" data-ink="light">
+  <div class="pin">
+    <h2>İçini açtık.</h2>
+    <ol id="layers">
+      <li><h3>Naylon örgü</h3><p>Çanta fermuarını, masa kenarını ve anahtarları ilk karşılayan katman.</p></li>
+      <li><h3>Yumuşak ceket</h3><p>Kabloya esnekliğini verir. Bükülünce kat izi kalmaz.</p></li>
+      <li><h3>Folyo kalkan</h3><p>Elektriksel gürültüyü dışarıda tutar, veri hattını korur.</p></li>
+      <li><h3>Bakır damarlar</h3><p>Akımı taşıyan kısım. Kesit kalınlaştıkça kablo daha az ısınır.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section id="urunler" data-ink="dark">
+  <div class="shop-head">
+    <h2>Rafta ne var?</h2>
+    <div id="filters" role="group" aria-label="Ürünleri filtrele"></div>
+  </div>
+  <div id="grid" aria-live="polite"></div>
+  <p class="note">Ürünler ve fiyatlar örnektir.</p>
+</section>
+
+<section id="uzunluk" data-ink="dark">
+  <div class="pin">
+    <div class="len-head"><h2>Yatağa yetişir mi?</h2><output id="meter">0,0 m</output></div>
+    <div id="world">
+    <svg id="room" viewBox="0 0 3000 1000" role="img" aria-label="Prizden çıkan kablo önce masaya, sonra yatağa, sonra koltuğa uzanıyor">
+      <rect y="800" width="3000" height="200" fill="#35170a"/>
+      <g id="window"><rect x="1690" y="120" width="360" height="300" fill="#35170a"/><circle cx="1950" cy="205" r="42" fill="#fff"/><path d="M1690 420V330L1780 270 1860 340 1930 300 2050 380V420Z" fill="#0b8a3e"/><path d="M1870 120V420" stroke="#fff" stroke-width="12"/><rect x="1684" y="114" width="372" height="312" fill="none" stroke="#fff" stroke-width="16"/></g>
+      <!-- priz -->
+      <rect x="110" y="470" width="150" height="150" rx="16" fill="#fff"/><circle cx="185" cy="545" r="52" fill="#35170a"/><circle cx="165" cy="545" r="8" fill="#ffe01b"/><circle cx="205" cy="545" r="8" fill="#ffe01b"/>
+      <!-- masa -->
+      <path d="M740 500H764V800H740ZM1156 500H1180V800H1156Z" fill="#35170a"/><rect x="710" y="480" width="500" height="26" fill="#35170a"/>
+      <rect x="1000" y="506" width="156" height="110" fill="#5aa9f2"/><path d="M1060 556h36" stroke="#35170a" stroke-width="10"/>
+      <path d="M1010 480H1190L1180 466H1020Z" fill="#fff"/><path d="M1034 466 1050 340H1190L1174 466Z" fill="#0b8a3e"/>
+      <path d="M770 480V330L850 250" stroke="#35170a" stroke-width="12" fill="none"/><path d="M826 226 900 262 850 322 800 262Z" fill="#fff"/><rect x="744" y="468" width="54" height="12" fill="#35170a"/>
+      <!-- yatak -->
+      <rect x="2196" y="470" width="30" height="330" fill="#35170a"/><rect x="1560" y="690" width="640" height="66" fill="#35170a"/><rect x="1572" y="756" width="26" height="44" fill="#35170a"/>
+      <rect x="1560" y="620" width="640" height="76" rx="22" fill="#fff"/><path d="M1552 640Q1552 612 1580 612H1960Q1990 660 1950 720H1552Z" fill="#5aa9f2"/><path d="M1960 612Q1920 660 1950 720" stroke="#fff" stroke-width="14" fill="none"/>
+      <rect x="2040" y="562" width="150" height="62" rx="28" fill="#0b8a3e"/>
+      <!-- koltuk -->
+      <rect x="2520" y="560" width="70" height="210" rx="20" fill="#0b8a3e"/><rect x="2560" y="430" width="360" height="300" rx="30" fill="#0b8a3e"/><rect x="2580" y="630" width="330" height="90" rx="20" fill="#fff"/><rect x="2890" y="560" width="70" height="210" rx="20" fill="#0b8a3e"/><path d="M2540 770v30M2940 770v30" stroke="#35170a" stroke-width="18"/>
+      <rect x="2740" y="520" width="120" height="110" rx="14" fill="#5aa9f2" transform="rotate(8 2800 575)"/>
+      <!-- kablo -->
+      <defs><mask id="rm" maskUnits="userSpaceOnUse" x="0" y="0" width="3000" height="1000"><path id="rreveal" fill="none" stroke="#fff" stroke-width="40"/></mask></defs>
+      <g mask="url(#rm)" fill="none" stroke-linejoin="round">
+        <path class="rp" stroke="#fff" stroke-width="24"/><path class="rp" stroke="#0b8a3e" stroke-width="15"/><path class="rp" stroke="#ffe01b" stroke-width="15" stroke-dasharray="14 18"/>
+      </g>
+      <g id="tip"><rect x="-4" y="-22" width="38" height="28" rx="7" fill="#fff"/><g transform="translate(30 -26)"><rect width="150" height="30" rx="9" fill="#fff" stroke="#35170a" stroke-width="6"/><rect x="18" y="11" id="tipfill" width="60" height="8" fill="#0b8a3e"/></g></g>
+    </svg>
+    </div>
+    <div class="len-foot"><p id="lenTxt" aria-live="polite">Prizden başlayalım.</p><button class="btn" id="lenAdd">2 metreyi sepete ekle</button></div>
+  </div>
+</section>
+
+<section id="watt" data-ink="dark">
+  <h2>Cihazını seç, wattını söyleyelim.</h2>
+  <div class="watt-grid">
+    <div id="devices" role="radiogroup" aria-label="Cihaz"></div>
+    <div id="cell"><canvas id="liquid" aria-hidden="true"></canvas><output id="wnum">25 W</output></div>
+  </div>
+  <div id="rec"></div>
+</section>
+
+<section id="sorular" data-ink="dark">
+  <h2>Almadan önce sorulanlar</h2>
+  <div class="faq">
+    <details open><summary>100 W kablo telefonuma zarar verir mi?</summary><p>Hayır. Kablo güç itmez, telefon ne kadar isterse o kadar çeker. 25 W destekleyen bir telefon 100 W kabloyla da 25 W civarında şarj olur.</p></details>
+    <details><summary>Hangi uca ihtiyacım var?</summary><p>Yeni telefonların, tabletlerin ve bilgisayarların çoğu USB-C kullanır. iPhone 14 ve daha eski modeller Lightning ister. Emin değilsen üçlü kablo ikisini de, micro USB’yi de karşılar.</p></details>
+    <details><summary>Uzun kablo daha yavaş mı şarj eder?</summary><p>Kablo uzadıkça direnç artar, kalın bakır kesiti bunu dengeler. Kablonun üstünde yazan watt değeri cihazınkinden yüksekse 3 metrede de fark etmezsin.</p></details>
+    <details><summary>Vazgeçersem iade edebilir miyim?</summary><p>Evet. Teslim aldığın günden itibaren 14 gün içinde cayma hakkını kullanabilirsin. 750 TL ve üzeri siparişlerde kargo ücretsizdir.</p></details>
+  </div>
+</section>
+</main>
+
+<footer data-ink="light">
+  <div class="earth" aria-hidden="true"></div>
+  <div class="foot-grid">
+    <p class="foot-lead">Telefonun yüzde birdeyken okuyorsan acele et.</p>
+    <nav aria-label="Alt menü"><a href="#urunler">Ürünler</a><a href="#uzunluk">Kablo uzunluğu</a><a href="#watt">Kaç watt lazım?</a><a href="#sorular">İade ve sorular</a></nav>
+    <p class="small">merhaba@softbridge.example<br>İletişim bilgisi örnektir.</p>
+  </div>
+  <div id="bigword" aria-hidden="true">SoftBridge<br>Solutions</div>
+</footer>
+
+<dialog id="pd" aria-labelledby="pdName"><div class="pd-in">
+  <div class="pd-view"><canvas id="pdCanvas" width="900" height="900" aria-hidden="true"></canvas><span>Çevirmek için sürükle</span></div>
+  <div class="pd-info">
+    <button class="x" data-close aria-label="Kapat"></button>
+    <h2 id="pdName"></h2><p id="pdDesc"></p>
+    <div id="pdOpts"></div>
+    <dl id="pdSpec"></dl>
+    <div class="buy"><strong id="pdPrice"></strong><button class="btn" id="pdAdd">Sepete ekle</button></div>
+  </div></div>
+</dialog>
+
+<dialog id="cart" aria-labelledby="cartH">
+  <div class="cart-top"><h2 id="cartH">Sepet</h2><button class="x" data-close aria-label="Sepeti kapat"></button></div>
+  <div class="ship"><div class="bigbatt"><i id="shipFill"></i></div><p id="shipTxt"></p></div>
+  <ul id="lines"></ul>
+  <div class="cart-foot"><div class="total"><span>Toplam</span><strong id="total"></strong></div><button class="btn" id="pay">Ödemeye geç</button><p id="payMsg" role="status" hidden>Ödeme henüz bağlı değil. iyzico veya PayTR hesabın eklendiğinde sipariş burada tamamlanır.</p></div>
+</dialog>
+<div id="toast" role="status"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" onload="Load.step(12)"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" onload="Load.step(8)"></script>
+<script src="https://cdn.jsdelivr.net/npm/motion@11.15.0/dist/motion.js" onload="Load.step(10)"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js" onload="Load.step(5)"></script>
+<script src="js/products.js"></script>
+<script src="js/shop.js"></script>
+<script src="js/scroll.js"></script>
+<script src="js/models.js"></script>
+<script src="js/scene.js"></script>
+</body>
+</html>
